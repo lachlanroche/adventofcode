@@ -29,5 +29,19 @@ public func part1() -> Int {
 }
 
 public func part2() -> Int {
-    1
+    var count = 0
+    var dial = 50
+    for turn in inputData() {
+        dial = (dial + turn)
+        if turn > 0 {
+            count += dial / 100
+        } else if turn < 0 {
+            count += (100 - dial) / 100
+            if dial - turn == 0 {
+                count += -1
+            }
+        }
+        dial = ((dial % 100) + 100) % 100
+    }
+    return count
 }
