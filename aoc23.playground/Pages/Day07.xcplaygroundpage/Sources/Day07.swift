@@ -32,7 +32,15 @@ enum CamelType: Int {
     case fiveOfAKind = 6
     
     init(_ hand: String) {
-        let cards = Dictionary(grouping: hand, by: { $0 })
+        var cards = Dictionary(grouping: hand, by: { $0 })
+        if hand == "?????" {
+            self = .fiveOfAKind
+        } else if let jokers = cards["?"] {
+            cards.removeValue(forKey: "?")
+            if let card = cards.sorted(by: { $0.value.count > $1.value.count }).first?.key {
+                cards[card] = cards[card, default: []] + jokers
+            }
+        }
         switch cards.values.map(\.count).sorted(by: >) {
         case [1, 1, 1, 1, 1]: self = .highCard
         case [2, 1, 1, 1]: self = .onePair
@@ -96,5 +104,11 @@ public func part1() -> Int {
 }
 
 public func part2() -> Int {
-    2
+    inputData(jokers: true)
+        .sorted(by: { compareHand($0.0, $1.0) })
+        .enumerated()
+        .reduce(0) { (acc, value) in
+            let (index, hand) = value
+            return acc + hand.1 * (index + 1)
+        }
 }
