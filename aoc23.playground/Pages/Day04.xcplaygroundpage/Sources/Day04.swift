@@ -23,3 +23,19 @@ public func part1() -> Int {
     return result
 }
 
+public func part2() -> Int {
+    let hands = inputData()
+    var cards = Dictionary(uniqueKeysWithValues: (0..<hands.count).map({ ($0, 1) }))
+    for (index, hand) in hands.enumerated() {
+        var match = 0
+        for num in hand.1 where hand.0.contains(num) {
+            match += 1
+        }
+        let value = cards[index, default: 1]
+        for i in 0..<match {
+            guard let card = cards[i + index + 1] else { continue }
+            cards[i + index + 1] = card + value
+        }
+    }
+    return cards.values.reduce(0, +)
+}
